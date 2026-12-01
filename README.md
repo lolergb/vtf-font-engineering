@@ -19,16 +19,26 @@ It is not a standalone optical classifier. The bundled references work without
 the original book or an internet connection. Unknown fields can remain `Any`;
 mechanical validation is not a claim of optical accuracy.
 
-## Install in Codex
+## Install with your agent
 
-Ask the built-in Skill Installer to install `glyphs-panose` from this repository,
-at `skills/glyphs-panose`. For a fixed release, give it that release's tag.
+Tell your local agent:
 
-Alternatively, download the skill ZIP attached to a release and place the
-`glyphs-panose` folder in your Codex skills directory (`~/.codex/skills` by
-default). Keep the entire folder, including `scripts/`, `references/` and `agents/`.
-If a copy is already installed, preserve it and check the version before replacing
-it. The skill is available on the next turn after installation.
+> Instálame esto: https://github.com/lolergb/vtf-font-engineering
+
+Or: **“Install this repository's PANOSE skill for me.”** The agent should read
+[INSTALL.md](INSTALL.md), detect its actual host, install the complete skill and
+check the Glyphs runtime. [AGENTS.md](AGENTS.md) and [CLAUDE.md](CLAUDE.md) point
+agents to the same instructions. No manual copying is needed when the agent has
+local filesystem and command access.
+
+The installer supports Codex and Claude Code destinations and an explicit skills
+directory for other hosts. A local model needs an agent that exposes those tools;
+a web chat or cloud sandbox does not automatically control the user's Mac.
+Missing paid software, license activation or OS consent can still require the user.
+The guide handles normal setup and reports those specific blockers honestly.
+
+For manual installation, the release ZIP still contains the complete skill folder.
+Keep its scripts, references and agent metadata together. Private memory is separate.
 
 Example request:
 
@@ -40,8 +50,9 @@ styles. Normal output is a new source copy; inspecting a font is not permission
 to overwrite its original.
 
 Native execution has been exercised with **Glyphs 4.1.1 and glyphs-cli 0.7.0**.
-Other combinations need their own verification. This repository does not include
-or install Glyphs, glyphs-cli, font editors or an AI model.
+Other combinations need their own verification. This repository does not bundle Glyphs, glyphs-cli, font editors or an AI model.
+The agent installation guide can set up a missing free CLI in an isolated user
+runtime; paid app/license choices remain explicit.
 
 ## Private learning
 
@@ -63,8 +74,9 @@ Run the repository checks without Glyphs or network access:
 python3 tools/check.py
 ```
 
-The first beta includes **97 passing software tests**: 57 existing checks and 40
-private-memory checks. Reviewers in the memory tests are simulated. See
+The PANOSE beta includes **97 passing software tests**: 57 existing checks and 40
+private-memory checks. The repository adds **28 installer tests** for host paths,
+updates, backups, integrity and runtime status. Reviewers in the memory tests are simulated. See
 [validation and limits](docs/validation.md) for what this does and does not prove.
 
 Each skill has independent release tags, for example

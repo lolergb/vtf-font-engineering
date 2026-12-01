@@ -1,5 +1,12 @@
 # Changelog
 
+## Repository installer — 2026-12-01
+
+- One-message setup guide in `INSTALL.md`, with Codex/Claude entry points.
+- Verified, repeatable installation; previous versions backed up on upgrade.
+- Read-only Glyphs runtime probe and explicit prerequisite blockers.
+- 28 isolated installer tests; existing PANOSE beta ZIP remains unchanged.
+
 ## glyphs-panose v0.1.0-beta.1 — 2026-12-01
 
 Maps to the tested skill build `2026.12.01-memory.1`.
