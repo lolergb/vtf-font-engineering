@@ -1,0 +1,22 @@
+{
+  "schema": "vtf-font-engineering-catalog/1",
+  "skills": [
+    {
+      "name": "glyphs-panose",
+      "path": "skills/glyphs-panose",
+      "status": "beta",
+      "release_tag": "glyphs-panose-v0.1.0-beta.1",
+      "release_state": "published",
+      "skill_build": "0.1.0-beta.1",
+      "package_sha256": "3fdaa28c2f7b8c3f9b4d4cf956685c8a24a6746293988712d04164cb56b9c95e",
+      "native_tested": {
+        "glyphs": "4.1.1",
+        "glyphs_cli": "0.7.0"
+      },
+      "software_tests": 97,
+      "private_memory_bundled": false,
+      "independent_optical_accuracy_claimed": false,
+      "based_on_build": "2026.12.01-memory.1"
+    }
+  ]
+}

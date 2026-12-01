@@ -1,0 +1,80 @@
+# VTF Font Engineering
+
+AI skills for font production, maintained by **Lole Román / Variable Type Foundry**.
+
+Each skill is a self-contained workflow with its own instructions, scripts,
+references and tests. The repository starts with one beta; more skills can be
+added independently as they become ready to share.
+
+[Download the PANOSE beta](https://github.com/lolergb/vtf-font-engineering/releases/tag/glyphs-panose-v0.1.0-beta.1)
+
+## Available skills
+
+| Skill | Purpose | Status | Requirements |
+|---|---|---|---|
+| [glyphs-panose](skills/glyphs-panose/SKILL.md) | Inspect a Glyphs source, justify its ten PANOSE fields, apply a plan to a copy and produce a visual HTML report. | Beta | A local AI agent, macOS, Glyphs and `glyphs-cli`; Python 3 for offline helpers. |
+
+PANOSE classification uses the agent's visual judgment supported by measurements.
+It is not a standalone optical classifier. The bundled references work without
+the original book or an internet connection. Unknown fields can remain `Any`;
+mechanical validation is not a claim of optical accuracy.
+
+## Install in Codex
+
+Ask the built-in Skill Installer to install `glyphs-panose` from this repository,
+at `skills/glyphs-panose`. For a fixed release, give it that release's tag.
+
+Alternatively, download the skill ZIP attached to a release and place the
+`glyphs-panose` folder in your Codex skills directory (`~/.codex/skills` by
+default). Keep the entire folder, including `scripts/`, `references/` and `agents/`.
+If a copy is already installed, preserve it and check the version before replacing
+it. The skill is available on the next turn after installation.
+
+Example request:
+
+> Use glyphs-panose to inspect this saved Glyphs source, propose its PANOSE
+> values and generate the visual report. Show which fields remain uncertain.
+
+To apply values, explicitly ask the agent to configure PANOSE for the desired
+styles. Normal output is a new source copy; inspecting a font is not permission
+to overwrite its original.
+
+Native execution has been exercised with **Glyphs 4.1.1 and glyphs-cli 0.7.0**.
+Other combinations need their own verification. This repository does not include
+or install Glyphs, glyphs-cli, font editors or an AI model.
+
+## Private learning
+
+A configured private memory records new decisions as unverified observations.
+Documented human or independent reviews can make individual fields reusable as
+precedents. Repetitions do not increase confidence; conflicts and revoked reviews
+are excluded. This does not train the model or rewrite the general rules.
+
+Memory is optional and stored outside the installed skill. The repository and
+release ZIPs contain no private cases, reviewer registry or configuration. Each
+user creates their own memory if they want it. Read the
+[private-memory contract](skills/glyphs-panose/references/private-memory.md).
+
+## Validation and releases
+
+Run the repository checks without Glyphs or network access:
+
+```sh
+python3 tools/check.py
+```
+
+The first beta includes **97 passing software tests**: 57 existing checks and 40
+private-memory checks. Reviewers in the memory tests are simulated. See
+[validation and limits](docs/validation.md) for what this does and does not prove.
+
+Each skill has independent release tags, for example
+`glyphs-panose-v0.1.0-beta.1`. Attach its standalone ZIP and SHA-256 to that release;
+keep source code in the repository. The public file list inside each skill controls
+what is packaged. See [contributing](CONTRIBUTING.md) and [changelog](CHANGELOG.md).
+
+## License and credits
+
+Original code and documentation are available under the [MIT license](LICENSE).
+Third-party font illustrations retain their original notices; see
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). No commercial font source, font
+binary, PDF book or private QA corpus is distributed here.

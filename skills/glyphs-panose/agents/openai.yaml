@@ -1,0 +1,4 @@
+interface:
+  display_name: "PANOSE en Glyphs"
+  short_description: "Clasifica y configura PANOSE mediante glyphs-cli"
+  default_prompt: "Usa $glyphs-panose para medir y configurar el PANOSE de la tipografía que te indique, justificando sus diez valores."
