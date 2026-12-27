@@ -1,12 +1,49 @@
 # VTF Font Engineering
 
-Glyphs scripts and AI skills for font production, maintained by **Lole Román / Variable Type Foundry**.
+Glyphs plug-ins, scripts and AI skills for font production, maintained by **Lole Román / Variable Type Foundry**.
 
 Each skill is a self-contained workflow with its own instructions, scripts,
 references and tests. The repository starts with one beta; more skills can be
 added independently as they become ready to share.
 
 [Download the PANOSE beta](https://github.com/lolergb/vtf-font-engineering/releases/tag/glyphs-panose-v0.1.0-beta.1)
+
+## Glyphs 4 plug-ins
+
+### Pull Handles
+
+Drag from a node to shape the two segments that meet there. The node stays in
+place while the handles follow the drag. Pull Handles also lets you adjust an
+existing handle or move a selection in the same tool. Tested in Glyphs 4.1.1.
+
+**[Download Pull Handles 0.4.1 for Glyphs 4 (.zip)](https://github.com/lolergb/vtf-font-engineering/releases/download/pull-handles-v0.4.1/Pull-Handles-0.4.1.zip)**
+
+#### Install in Glyphs 4
+
+1. Unzip the download in Finder to get `Pull Handles.glyphsTool`.
+2. Drag that bundle onto the **Glyphs 4** app icon. Confirm installation when prompted.
+3. Save your open fonts, quit Glyphs 4 and reopen it.
+4. Open a glyph in **Edit View** and select **Pull Handles** in the toolbar.
+   Look for the curve with a square node and a round handle.
+
+#### Gestures
+
+Hold the modifier key **before** pressing the mouse button.
+
+| Gesture | Result |
+| --- | --- |
+| Drag from an interior on-curve node | Pull out two opposite handles. The angle and distance of the drag set their direction and length. |
+| **⇧ Shift** + drag from an on-curve node | Pull one handle. Start toward the segment you want to shape. This also works at either end of an open path. |
+| Drag an existing handle | Adjust it directly. At a smooth node, Glyphs keeps the opposite handle aligned. |
+| **⌥ Option** + drag from a node | Move the node or its selected group without creating handles. |
+| **⇧ Shift** + click a node | Add it to the selection, or remove it if already selected. |
+| Drag from empty space | Draw a selection rectangle around several nodes. |
+| Drag a node in a multi-node selection | Move the selected nodes together. |
+| Click empty space | Clear the selection. |
+| **⌘Z** | Undo the last drag in one step. |
+
+[Browse the plug-in source](scripts/glyphs/Pull%20Handles.glyphsTool).
+The bundled GlyphsSDK loader includes its Apache 2.0 license and source revision.
 
 ## Glyphs scripts
 

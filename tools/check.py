@@ -8,6 +8,8 @@ import sys
 import tempfile
 
 ROOT=Path(__file__).resolve().parents[1]
+PULL_HANDLES_ICON = ROOT / 'scripts/glyphs/Pull Handles.glyphsTool/Contents/Resources/PullHandles.pdf'
+PULL_HANDLES_ICON_SHA256 = 'c9adeaea10e3bea408b873c88bd795c9a563f097fcdb95f0f5accd6fc996a349'
 
 def check():
     catalog=json.loads((ROOT/'catalog.json').read_text())
@@ -44,7 +46,10 @@ def check():
         print(f'{name}: public payload, tests and reproducible package passed')
     for path in ROOT.rglob('*'):
         if '.git' in path.parts or '__pycache__' in path.parts or not path.is_file():continue
-        assert path.suffix.lower() not in ('.sqlite3','.db','.glyphs','.ttf','.otf','.woff','.woff2','.pdf','.zip'),path
+        if path == PULL_HANDLES_ICON:
+            assert hashlib.sha256(path.read_bytes()).hexdigest() == PULL_HANDLES_ICON_SHA256, path
+        else:
+            assert path.suffix.lower() not in ('.sqlite3','.db','.glyphs','.ttf','.otf','.woff','.woff2','.pdf','.zip'),path
         # Publication check for accidental personal absolute paths, not a secret scanner.
         assert ('/'+'Users/').encode() not in path.read_bytes(),path
     print(f'{len(names)} skill(s) checked; no private font/memory artifacts or personal paths found')

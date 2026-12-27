@@ -25,6 +25,7 @@ evidence/
 *.woff
 *.woff2
 *.pdf
+!/scripts/glyphs/Pull Handles.glyphsTool/Contents/Resources/PullHandles.pdf
 *.zip
 releases/
 build/
