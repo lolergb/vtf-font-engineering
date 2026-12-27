@@ -27,6 +27,9 @@ The same file works in Glyphs 3 and 4. Repeat these steps in each version you us
 3. Press **⌘⌥⇧Y** to reload the Script menu.
 4. In Edit View, select one on-curve node and choose **Script → Smooth Selected Node**.
 
+To run the same script on another node, select that node and press **⌘⌥R**
+(Command + Option + R). Glyphs repeats the last script you ran from the menu.
+
 To add a shortcut, open **Glyphs → Settings → Shortcuts**, find
 **Smooth Selected Node**, and assign **⌃⌥↩** (Control + Option + Return) if
 it is available. Set the shortcut in each version you use.
