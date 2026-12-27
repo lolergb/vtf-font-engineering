@@ -12,11 +12,14 @@ added independently as they become ready to share.
 
 ### Smooth Selected Node
 
-Select an on-curve node to smooth both adjacent segments in the active layer.
-Each straight segment gets two Bézier handles. The script aligns the handles
-at the selected node to give the two curves a common tangent. If one segment
-is already curved, its far handle stays in place. Once both segments are
-curves, running the script again toggles the node between corner and smooth.
+Shift-click one or more on-curve nodes in the active layer and run the script
+to smooth both sides of each selected node. You can select nodes on different
+contours. Two adjacent selected nodes share one pair of handles on their
+common segment. A single Undo restores the whole selection's edit.
+
+A mixed selection is smoothed together. If every selected interior node is
+already smooth between two curves, running the script again makes them all
+corners. Handles and open-path endpoints are skipped as selection targets.
 
 [Download Smooth Selected Node.py](https://raw.githubusercontent.com/lolergb/vtf-font-engineering/main/scripts/glyphs/Smooth%20Selected%20Node.py)
 
@@ -25,7 +28,7 @@ The same file works in Glyphs 3 and 4. Repeat these steps in each version you us
 1. Save the download as `Smooth Selected Node.py`.
 2. In Glyphs, choose **Script → Open Scripts Folder** and copy the file there.
 3. Press **⌘⌥⇧Y** to reload the Script menu.
-4. In Edit View, select one on-curve node and choose **Script → Smooth Selected Node**.
+4. In Edit View, select the on-curve nodes and choose **Script → Smooth Selected Node**.
 
 To run the same script on another node, select that node and press **⌘⌥R**
 (Command + Option + R). Glyphs repeats the last script you ran from the menu.

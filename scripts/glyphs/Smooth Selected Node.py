@@ -1,50 +1,26 @@
 # MenuTitle: Smooth Selected Node
 # encoding: utf-8
 
-__doc__ = """Smooth both segments at one selected node. Toggle the connection when both are already curves."""
+__doc__ = """Smooth the segments around the selected nodes. Run again on a fully smooth selection to make corners."""
 
 from math import hypot
 
+from objc import pyobjc_id
 from Foundation import NSPoint
 from GlyphsApp import CURVE, LINE, OFFCURVE, GSNode, Glyphs, Message
 
 
-def add_handles(path, end, first, second):
-    """Turn the line ending at end into a cubic without shifting the contour start."""
-    nodes = list(path.nodes)
-    index = nodes.index(end) or len(nodes)
-    path.nodes.insert(index, GSNode(first, type=OFFCURVE))
-    path.nodes.insert(index + 1, GSNode(second, type=OFFCURVE))
-    end.type = CURVE
+def one_third(start, end):
+    return NSPoint(start.x + (end.x - start.x) / 3, start.y + (end.y - start.y) / 3)
 
 
-def toggle_node_connection(path, node):
-    nodes = list(path.nodes)
-    index = nodes.index(node)
-    if len(nodes) < 3 or (not path.closed and index in (0, len(nodes) - 1)):
-        raise ValueError("Select a node with a segment on both sides.")
-    if any(point.type not in (LINE, CURVE, OFFCURVE) for point in nodes):
-        raise ValueError("This script works with cubic outlines.")
-
-    left = nodes[index - 1]
-    right = nodes[(index + 1) % len(nodes)]
-    if left.type == OFFCURVE and right.type == OFFCURVE:
-        node.toggleConnection_(True)
-        return
-
-    on_curve = [point for point in nodes if point.type != OFFCURVE]
-    anchor_index = on_curve.index(node)
-    before = on_curve[anchor_index - 1].position
-    following = on_curve[(anchor_index + 1) % len(on_curve)]
-    center, after = node.position, following.position
+def inner_handles(before, center, after, left, right):
     dx_in, dy_in = center.x - before.x, center.y - before.y
     dx_out, dy_out = after.x - center.x, after.y - center.y
     in_length, out_length = hypot(dx_in, dy_in), hypot(dx_out, dy_out)
     if not in_length or not out_length:
         raise ValueError("Remove coincident nodes before smoothing this corner.")
 
-    # Bisect the travel directions so both segments bend at a corner,
-    # including a line meeting a curve that was tangent to that line.
     tx = dx_in / in_length + dx_out / out_length
     ty = dy_in / in_length + dy_out / out_length
     norm = hypot(tx, ty)
@@ -54,38 +30,101 @@ def toggle_node_connection(path, node):
     else:
         tx, ty = tx / norm, ty / norm
 
+    points = []
     for side, handle, length in ((-1, left, in_length), (1, right, out_length)):
         reach = length / 3
         if handle.type == OFFCURVE:
             reach = hypot(handle.position.x - center.x, handle.position.y - center.y) or reach
-        inner = NSPoint(center.x + side * reach * tx, center.y + side * reach * ty)
-        if handle.type == OFFCURVE:
-            handle.position = inner
-        elif side == -1:
-            outer = NSPoint(before.x + dx_in / 3, before.y + dy_in / 3)
-            add_handles(path, node, outer, inner)
-        else:
-            outer = NSPoint(after.x - dx_out / 3, after.y - dy_out / 3)
-            add_handles(path, following, inner, outer)
-    node.smooth = True
+        points.append(NSPoint(center.x + side * reach * tx, center.y + side * reach * ty))
+    return points
+
+
+class SelectionEdit:
+    """Plan against the original geometry before inserting any handles."""
+
+    def __init__(self):
+        self.lines = []
+        self.moves = []
+        self.to_smooth = []
+        self.between_curves = []
+
+    def plan_path(self, path, selected_ids):
+        nodes = list(path.nodes)
+        anchors = [i for i, n in enumerate(nodes) if n.type != OFFCURVE]
+        new_handles = {}
+        selected = [k for k, i in enumerate(anchors) if pyobjc_id(nodes[i]) in selected_ids]
+        if not selected:
+            return
+        if path.isLocked():
+            raise ValueError("Unlock the selected path first.")
+        if any(n.type not in (LINE, CURVE, OFFCURVE) for n in nodes):
+            raise ValueError("This script works with cubic outlines.")
+
+        for k in selected:
+            if len(nodes) < 3 or (not path.closed and k in (0, len(anchors) - 1)):
+                continue
+            i = anchors[k]
+            node = nodes[i]
+            left, right = nodes[i - 1], nodes[(i + 1) % len(nodes)]
+            if left.type == OFFCURVE and right.type == OFFCURVE:
+                self.between_curves.append(node)
+                continue
+
+            j = anchors[(k + 1) % len(anchors)]
+            before, center, after = nodes[anchors[k - 1]].position, node.position, nodes[j].position
+            incoming, outgoing = inner_handles(before, center, after, left, right)
+            if left.type == OFFCURVE:
+                self.moves.append((left, incoming))
+            else:
+                pair = new_handles.setdefault(i, [one_third(before, center), None])
+                pair[1] = incoming
+            if right.type == OFFCURVE:
+                self.moves.append((right, outgoing))
+            else:
+                pair = new_handles.setdefault(j, [None, one_third(after, center)])
+                pair[0] = outgoing
+            self.to_smooth.append(node)
+
+        # Insert from the end so all indices stay valid; append handles for
+        # the closing segment to preserve the original first node.
+        for i in sorted(new_handles, key=lambda i: i or len(nodes), reverse=True):
+            self.lines.append((path, i or len(nodes), nodes[i], *new_handles[i]))
+
+    def apply(self):
+        make_corners = not self.to_smooth and all(n.smooth for n in self.between_curves)
+        for path, index, end, first, second in self.lines:
+            path.nodes.insert(index, GSNode(first, type=OFFCURVE))
+            path.nodes.insert(index + 1, GSNode(second, type=OFFCURVE))
+            end.type = CURVE
+        for handle, position in self.moves:
+            handle.position = position
+        for node in self.to_smooth:
+            node.smooth = True
+        for node in self.between_curves:
+            if make_corners or not node.smooth:
+                node.toggleConnection_(True)
 
 
 def main():
     font = Glyphs.font
     layers = list(font.selectedLayers) if font is not None and font.currentTab is not None else []
     if len(layers) != 1:
-        Message("Smooth Selected Node", "Open one glyph in Edit View and select a corner node.")
+        Message("Smooth Selected Node", "Select outline nodes in one layer in Edit View.")
         return
     layer = layers[0]
-    selection = list(layer.selection)
-    if len(selection) != 1 or not isinstance(selection[0], GSNode) or selection[0].type == OFFCURVE:
-        Message("Smooth Selected Node", "Select one node on the outline.")
+    glyph = layer.parent
+    if glyph.pyobjc_instanceMethods.locked() or layer.pyobjc_instanceMethods.locked():
+        Message("Smooth Selected Node", "Unlock the glyph and layer first.")
         return
-    node = selection[0]
-    path, glyph = node.parent, layer.parent
-    if (path not in layer.paths or path.isLocked()
-            or glyph.pyobjc_instanceMethods.locked() or layer.pyobjc_instanceMethods.locked()):
-        Message("Smooth Selected Node", "Select a node on an unlocked foreground path.")
+    selected_ids = {pyobjc_id(n) for n in layer.selection if isinstance(n, GSNode) and n.type != OFFCURVE}
+    edit = SelectionEdit()
+    try:
+        for path in layer.paths:
+            edit.plan_path(path, selected_ids)
+        if not (edit.to_smooth or edit.between_curves):
+            raise ValueError("Select at least one on-curve node with a segment on both sides.")
+    except ValueError as exc:
+        Message("Smooth Selected Node", str(exc))
         return
 
     # Glyphs 3 uses its normal grid. Glyphs 4 can keep fractional handles.
@@ -95,9 +134,7 @@ def main():
     try:
         if disable_rounding:
             disable_rounding(True)
-        toggle_node_connection(path, node)
-    except ValueError as exc:
-        Message("Smooth Selected Node", str(exc))
+        edit.apply()
     finally:
         try:
             if disable_rounding:
