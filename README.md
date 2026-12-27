@@ -1,12 +1,35 @@
 # VTF Font Engineering
 
-AI skills for font production, maintained by **Lole Román / Variable Type Foundry**.
+Glyphs scripts and AI skills for font production, maintained by **Lole Román / Variable Type Foundry**.
 
 Each skill is a self-contained workflow with its own instructions, scripts,
 references and tests. The repository starts with one beta; more skills can be
 added independently as they become ready to share.
 
 [Download the PANOSE beta](https://github.com/lolergb/vtf-font-engineering/releases/tag/glyphs-panose-v0.1.0-beta.1)
+
+## Glyphs scripts
+
+### Smooth Selected Node
+
+Toggle a selected node between corner and smooth. When both adjacent segments
+are straight, the script converts one to a curve and adds handles. It edits
+the selected outline in the active layer.
+
+[Download Smooth Selected Node.py](https://raw.githubusercontent.com/lolergb/vtf-font-engineering/main/scripts/glyphs/Smooth%20Selected%20Node.py)
+
+The same file works in Glyphs 3 and 4. Repeat these steps in each version you use:
+
+1. Save the download as `Smooth Selected Node.py`.
+2. In Glyphs, choose **Script → Open Scripts Folder** and copy the file there.
+3. Press **⌘⌥⇧Y** to reload the Script menu.
+4. In Edit View, select one on-curve node and choose **Script → Smooth Selected Node**.
+
+To add a shortcut, open **Glyphs → Settings → Shortcuts**, find
+**Smooth Selected Node**, and assign **⌃⌥↩** (Control + Option + Return) if
+it is available. Set the shortcut in each version you use.
+
+See the [Glyphs script installation guide](https://handbook.glyphsapp.com/scripts/).
 
 ## Available skills
 
