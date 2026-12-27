@@ -8,23 +8,28 @@ added independently as they become ready to share.
 
 [Download the PANOSE beta](https://github.com/lolergb/vtf-font-engineering/releases/tag/glyphs-panose-v0.1.0-beta.1)
 
-## Glyphs 4 plug-ins
+## Glyphs plug-ins
 
 ### Pull Handles
 
 Drag from a node to shape the two segments that meet there. The node stays in
 place while the handles follow the drag. Pull Handles also lets you adjust an
-existing handle or move a selection in the same tool. Tested in Glyphs 4.1.1.
+existing handle or move a selection in the same tool. The same plug-in has
+been tested in Glyphs **3.4.1** and **4.1.1**.
 
-**[Download Pull Handles 0.4.1 for Glyphs 4 (.zip)](https://github.com/lolergb/vtf-font-engineering/releases/download/pull-handles-v0.4.1/Pull-Handles-0.4.1.zip)**
+**[Download Pull Handles 0.4.2 for Glyphs 3 and 4 (.zip)](https://github.com/lolergb/vtf-font-engineering/releases/download/pull-handles-v0.4.2/Pull-Handles-0.4.2.zip)**
 
-#### Install in Glyphs 4
+#### Install in Glyphs 3 or 4
 
 1. Unzip the download in Finder to get `Pull Handles.glyphsTool`.
-2. Drag that bundle onto the **Glyphs 4** app icon. Confirm installation when prompted.
-3. Save your open fonts, quit Glyphs 4 and reopen it.
+2. Drag the bundle onto the app icon for the version you use and confirm installation.
+   If you use both versions, install it in each app separately.
+3. Save your open fonts, quit that version of Glyphs and reopen it.
 4. Open a glyph in **Edit View** and select **Pull Handles** in the toolbar.
    Look for the curve with a square node and a round handle.
+
+If Glyphs 3 asks for Python, install **Python** from **Window → Plugin Manager →
+Modules** and restart Glyphs 3. See the [Glyphs add-on settings guide](https://handbook.glyphsapp.com/settings/addons/).
 
 #### Gestures
 

@@ -1,6 +1,5 @@
 # encoding: utf-8
 # SDK loader attribution is included in this bundle.
-from contextlib import contextmanager
 from math import hypot
 
 import objc
@@ -10,12 +9,20 @@ from GlyphsApp import CURVE, LINE, OFFCURVE, GSNode
 from GlyphsApp.plugins import SelectTool
 
 
-@contextmanager
-def exact_positions(layer):
+def restore_handle_positions(layer, handles):
+    if not handles:
+        return
+    if not hasattr(layer, "temporarilyDisableRounding"):
+        # Glyphs 3 stores the displayed and unrounded coordinates separately.
+        # Its two-position setter restores both and registers the change for Undo.
+        for node, position, precise in handles:
+            node._setPosition_precise_(position, precise)
+        return
     previous = layer.temporarilyDisableRounding()
     layer.setTemporarilyDisableRounding_(True)
     try:
-        yield
+        for node, position, precise in handles:
+            node.position = position
     finally:
         layer.setTemporarilyDisableRounding_(previous)
 
@@ -76,7 +83,9 @@ class HandleDrag:
         controls, other = segment
         if controls:
             inner = controls[0]
-            self.original_handles.append((inner, inner.position))
+            self.original_handles.append(
+                (inner, inner.position, inner.pyobjc_instanceMethods.positionPrecise())
+            )
             return inner
         center, far = self.node.position, other.position
         outer = GSNode(NSPoint((2 * far.x + center.x) / 3,
@@ -154,14 +163,12 @@ class HandleDrag:
             return
         try:
             if cancel:
-                with exact_positions(self.layer):
-                    for control in reversed(self.inserted):
-                        self.path.nodes.remove(control)
-                    for endpoint, old_type in self.original_types:
-                        endpoint.type = old_type
-                    for control, position in self.original_handles:
-                        control.position = position
-                    self.node.setConnection_(self.original_connection)
+                for control in reversed(self.inserted):
+                    self.path.nodes.remove(control)
+                for endpoint, old_type in self.original_types:
+                    endpoint.type = old_type
+                restore_handle_positions(self.layer, self.original_handles)
+                self.node.setConnection_(self.original_connection)
         finally:
             self.started = False
             self.glyph.endUndo()
