@@ -16,7 +16,7 @@ Select an on-curve node to smooth both adjacent segments in the active layer.
 Each straight segment gets two Bézier handles. The script aligns the handles
 at the selected node to give the two curves a common tangent. If one segment
 is already curved, its far handle stays in place. Once both segments are
-curves, the same shortcut toggles the node between corner and smooth.
+curves, running the script again toggles the node between corner and smooth.
 
 [Download Smooth Selected Node.py](https://raw.githubusercontent.com/lolergb/vtf-font-engineering/main/scripts/glyphs/Smooth%20Selected%20Node.py)
 
@@ -30,9 +30,11 @@ The same file works in Glyphs 3 and 4. Repeat these steps in each version you us
 To run the same script on another node, select that node and press **⌘⌥R**
 (Command + Option + R). Glyphs repeats the last script you ran from the menu.
 
-To add a shortcut, open **Glyphs → Settings → Shortcuts**, find
-**Smooth Selected Node**, and assign **⌃⌥↩** (Control + Option + Return) if
-it is available. Set the shortcut in each version you use.
+For a dedicated shortcut, open **Glyphs → Settings → Shortcuts**, find
+**Smooth Selected Node**, and test your chosen keys in Edit View. In Glyphs
+4.1.1, **⌃⌥↩** (Control + Option + Return) appeared in Settings but did not
+trigger the script in our Edit View test. The menu command and **⌘⌥R** both
+produced two curves with four handles when tested on two straight segments.
 
 See the [Glyphs script installation guide](https://handbook.glyphsapp.com/scripts/).
 
