@@ -1,7 +1,7 @@
 # MenuTitle: Smooth Selected Node
 # encoding: utf-8
 
-__doc__ = """Toggle one selected node between corner and smooth, adding a cubic segment if needed."""
+__doc__ = """Smooth both segments at one selected node. Toggle the connection when both are already curves."""
 
 from math import hypot
 
@@ -9,45 +9,64 @@ from Foundation import NSPoint
 from GlyphsApp import CURVE, LINE, OFFCURVE, GSNode, Glyphs, Message
 
 
+def add_handles(path, end, first, second):
+    """Turn the line ending at end into a cubic without shifting the contour start."""
+    nodes = list(path.nodes)
+    index = nodes.index(end) or len(nodes)
+    path.nodes.insert(index, GSNode(position=first, type=OFFCURVE))
+    path.nodes.insert(index + 1, GSNode(position=second, type=OFFCURVE))
+    end.type = CURVE
+
+
 def toggle_node_connection(path, node):
-    """Edit one cubic outline in place, keeping its existing on-curve nodes."""
     nodes = list(path.nodes)
     index = nodes.index(node)
     if len(nodes) < 3 or (not path.closed and index in (0, len(nodes) - 1)):
         raise ValueError("Select a node with a segment on both sides.")
     if any(point.type not in (LINE, CURVE, OFFCURVE) for point in nodes):
         raise ValueError("This script works with cubic outlines.")
-    next_index = (index + 1) % len(nodes)
-    following = nodes[next_index]
-    if node.type == CURVE or following.type == OFFCURVE:
+
+    left = nodes[index - 1]
+    right = nodes[(index + 1) % len(nodes)]
+    if left.type == OFFCURVE and right.type == OFFCURVE:
         node.toggleConnection_(True)
         return
 
-    previous = nodes[index - 1]
-    before, center, after = previous.position, node.position, following.position
-    incoming = (center.x - before.x, center.y - before.y)
-    outgoing = (after.x - center.x, after.y - center.y)
-    in_length, out_length = hypot(*incoming), hypot(*outgoing)
+    on_curve = [point for point in nodes if point.type != OFFCURVE]
+    anchor_index = on_curve.index(node)
+    before = on_curve[anchor_index - 1].position
+    following = on_curve[(anchor_index + 1) % len(on_curve)]
+    center, after = node.position, following.position
+    dx_in, dy_in = center.x - before.x, center.y - before.y
+    dx_out, dy_out = after.x - center.x, after.y - center.y
+    in_length, out_length = hypot(dx_in, dy_in), hypot(dx_out, dy_out)
     if not in_length or not out_length:
         raise ValueError("Remove coincident nodes before smoothing this corner.")
 
-    handle_length = min(in_length, out_length) / 3
-    if next_index == 0:
-        # Use the incoming edge at the wrap to keep the contour's first node.
-        first = NSPoint(before.x + incoming[0] / 3, before.y + incoming[1] / 3)
-        second = NSPoint(center.x - outgoing[0] * handle_length / out_length,
-                         center.y - outgoing[1] * handle_length / out_length)
-        end_index, end_node = index, node
+    # Bisect the travel directions so both segments bend at a corner,
+    # including a line meeting a curve that was tangent to that line.
+    tx = dx_in / in_length + dx_out / out_length
+    ty = dy_in / in_length + dy_out / out_length
+    norm = hypot(tx, ty)
+    if norm < 1e-8:
+        # A complete reversal has two possible normals. Use the left normal.
+        tx, ty = -dy_in / in_length, dx_in / in_length
     else:
-        first = NSPoint(center.x + incoming[0] * handle_length / in_length,
-                        center.y + incoming[1] * handle_length / in_length)
-        second = NSPoint(after.x - outgoing[0] / 3, after.y - outgoing[1] / 3)
-        end_index, end_node = next_index, following
+        tx, ty = tx / norm, ty / norm
 
-    handles = [GSNode(position, type=OFFCURVE) for position in (first, second)]
-    for offset, handle in enumerate(handles):
-        path.nodes.insert(end_index + offset, handle)
-    end_node.type = CURVE
+    for side, handle, length in ((-1, left, in_length), (1, right, out_length)):
+        reach = length / 3
+        if handle.type == OFFCURVE:
+            reach = hypot(handle.position.x - center.x, handle.position.y - center.y) or reach
+        inner = NSPoint(center.x + side * reach * tx, center.y + side * reach * ty)
+        if handle.type == OFFCURVE:
+            handle.position = inner
+        elif side == -1:
+            outer = NSPoint(before.x + dx_in / 3, before.y + dy_in / 3)
+            add_handles(path, node, outer, inner)
+        else:
+            outer = NSPoint(after.x - dx_out / 3, after.y - dy_out / 3)
+            add_handles(path, following, inner, outer)
     node.smooth = True
 
 

@@ -12,9 +12,11 @@ added independently as they become ready to share.
 
 ### Smooth Selected Node
 
-Toggle a selected node between corner and smooth. When both adjacent segments
-are straight, the script converts one to a curve and adds handles. It edits
-the selected outline in the active layer.
+Select an on-curve node to smooth both adjacent segments in the active layer.
+Each straight segment gets two Bézier handles. The script aligns the handles
+at the selected node to give the two curves a common tangent. If one segment
+is already curved, its far handle stays in place. Once both segments are
+curves, the same shortcut toggles the node between corner and smooth.
 
 [Download Smooth Selected Node.py](https://raw.githubusercontent.com/lolergb/vtf-font-engineering/main/scripts/glyphs/Smooth%20Selected%20Node.py)
 
