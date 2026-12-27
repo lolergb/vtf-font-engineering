@@ -13,8 +13,8 @@ def add_handles(path, end, first, second):
     """Turn the line ending at end into a cubic without shifting the contour start."""
     nodes = list(path.nodes)
     index = nodes.index(end) or len(nodes)
-    path.nodes.insert(index, GSNode(position=first, type=OFFCURVE))
-    path.nodes.insert(index + 1, GSNode(position=second, type=OFFCURVE))
+    path.nodes.insert(index, GSNode(first, type=OFFCURVE))
+    path.nodes.insert(index + 1, GSNode(second, type=OFFCURVE))
     end.type = CURVE
 
 
